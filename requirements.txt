@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+sqlalchemy[asyncio]
+asyncpg
+psycopg[binary]
+sqlmodel
+alembic
+python-dotenv
+pandas
+httpx
+pytest
+pytest-asyncio

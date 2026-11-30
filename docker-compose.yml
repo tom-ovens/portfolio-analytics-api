@@ -1,21 +1,36 @@
 services:
   db:
-    image: postgres:16
+    image: postgres:16-alpine
     container_name: portfolio_db
-    restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: portfolio_user
+      POSTGRES_PASSWORD: portfolio_password
+      POSTGRES_DB: portfolio_db
     ports:
       - "5432:5432"
     volumes:
-      - portfolio_pgdata:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      test: ["CMD-SHELL", "pg_isready -U portfolio_user -d portfolio_db"]
       interval: 5s
       timeout: 5s
       retries: 10
 
+  api:
+    build: .
+    container_name: portfolio_api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+asyncpg://portfolio_user:portfolio_password@db:5432/portfolio_db
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000"
+
 volumes:
-  portfolio_pgdata:
+  postgres_data:

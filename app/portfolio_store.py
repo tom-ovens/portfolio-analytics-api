@@ -8,12 +8,19 @@ from app.models import Portfolio, PortfolioPosition
 async def create_portfolio(
     session: AsyncSession,
     name: str,
-    positions: list[dict],
+    positions,
+    created_at=None,
 ) -> Portfolio:
-    portfolio = Portfolio(name=name)
+    portfolio = Portfolio(
+        name=name,
+    )
+
+    if created_at is not None:
+        portfolio.created_at = created_at
 
     session.add(portfolio)
-    await session.flush()
+    await session.commit()
+    await session.refresh(portfolio)
 
     for position_data in positions:
         position = PortfolioPosition(
@@ -25,17 +32,14 @@ async def create_portfolio(
         session.add(position)
 
     await session.commit()
-    await session.refresh(portfolio)
 
-    statement = (
-        select(PortfolioPosition)
-        .where(PortfolioPosition.portfolio_id == portfolio.id)
+    result = await session.execute(
+        select(Portfolio)
+        .where(Portfolio.id == portfolio.id)
+        .options(selectinload(Portfolio.positions))
     )
 
-    result = await session.execute(statement)
-    portfolio.positions = list(result.scalars().all())
-
-    return portfolio
+    return result.scalar_one()
 
 
 async def get_portfolio(
