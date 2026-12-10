@@ -434,4 +434,8 @@ async def run_portfolio_backtest(
         "end_date": payload.end_date,
         "risk_free_rate": payload.risk_free_rate,
         **analytics,
+        "portfolio_value": [
+            {"date": str(index)[:10], "value": float(value)}
+            for index, value in portfolio_value.items()
+        ],
     }

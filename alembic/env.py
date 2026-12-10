@@ -5,7 +5,6 @@ from dotenv import load_dotenv
 from sqlalchemy import engine_from_config, pool
 
 from alembic import context
-from sqlmodel import SQLModel
 
 from app.models import Portfolio, PortfolioPosition
 from sqlmodel import SQLModel
