@@ -19,8 +19,9 @@ from app.models import Portfolio, PortfolioPosition
 from app.main import app
 
 
-@pytest_asyncio.fixture(autouse=True)
-async def reset_test_database():
+@pytest_asyncio.fixture(scope="session", autouse=True)
+async def clear_portfolio_test_database():
+    """Clear and recreate portfolio_test_db for the entire test session."""
     engine = create_async_engine(os.environ["DATABASE_URL"])
 
     async with engine.begin() as connection:
