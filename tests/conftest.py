@@ -1,9 +1,38 @@
 import os
 
 import pytest
+import pytest_asyncio
+from dotenv import load_dotenv
 from httpx import ASGITransport, AsyncClient
+from sqlalchemy.ext.asyncio import create_async_engine
+from sqlmodel import SQLModel
 
+load_dotenv(".env.test", override=True)
+
+if os.path.exists("/.dockerenv"):
+    os.environ["DATABASE_URL"] = os.environ["DATABASE_URL"].replace(
+        "@localhost:",
+        "@db:",
+    )
+
+from app.models import Portfolio, PortfolioPosition
 from app.main import app
+
+
+@pytest_asyncio.fixture(autouse=True)
+async def reset_test_database():
+    engine = create_async_engine(os.environ["DATABASE_URL"])
+
+    async with engine.begin() as connection:
+        await connection.run_sync(SQLModel.metadata.drop_all)
+        await connection.run_sync(SQLModel.metadata.create_all)
+
+    yield
+
+    async with engine.begin() as connection:
+        await connection.run_sync(SQLModel.metadata.drop_all)
+
+    await engine.dispose()
 
 
 @pytest.fixture

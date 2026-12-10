@@ -16,3 +16,9 @@ async def test_api_is_running():
         response = await client.get("/docs")
 
         assert response.status_code == 200
+
+import os
+
+
+def test_test_database_is_used():
+    assert "portfolio_test_db" in os.getenv("DATABASE_URL")
